@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import Logo from './components/Logo';
+import LiveRun from './components/LiveRun';
 
 const GITHUB = 'https://github.com/adityamalviya04692/Project-Orchestra';
 
@@ -62,17 +63,17 @@ export default function Landing() {
           </ul>
         </div>
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20, delay: 0.2 }}>
-          <DemoDag />
+          <LiveRun />
         </motion.div>
       </header>
 
       <section className="features" id="features">
-        {FEATURES.map((f, i) => (
-          <Reveal as="article" key={f.title} delay={(i % 3) * 0.06}>
+        {FEATURES.map((f) => (
+          <article key={f.title}>
             <span className="f-icon" aria-hidden="true">{f.icon}</span>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
-          </Reveal>
+          </article>
         ))}
       </section>
 
@@ -83,10 +84,10 @@ export default function Landing() {
         </Reveal>
         <ol>
           {SCENARIOS.map((s, i) => (
-            <Reveal as="li" key={s.k} delay={i * 0.06}>
+            <li key={s.k}>
               <b>{String(i + 1).padStart(2, '0')} · {s.k}</b>
               <p>{s.t}</p>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </section>
@@ -97,11 +98,7 @@ export default function Landing() {
           <h2>A scheduler loop, not an animation.</h2>
           <p>Each simulated minute the engine does what a real scheduler heartbeat does. Outcomes are seeded by DAG, date, task and try, so every scenario replays exactly.</p>
         </Reveal>
-        <div className="loop">
-          {['Create runs for closed intervals', 'Activate up to max_active_runs', 'Finish attempts · schedule retries', 'Apply trigger rules', 'Start tasks within pools', 'Flag SLAs · close runs'].map((s, i) => (
-            <Reveal key={s} delay={i * 0.05} className="loop-step"><i>{i + 1}</i>{s}</Reveal>
-          ))}
-        </div>
+        <Heartbeat />
       </section>
 
       <section className="final">
@@ -118,40 +115,49 @@ export default function Landing() {
   );
 }
 
-/* A looping miniature run: tasks light up in dependency order, one fails and retries. */
-function DemoDag() {
-  const nodes = [
-    { id: 'ingest_events', x: 20, y: 30, d: 0 },
-    { id: 'ingest_maint', x: 20, y: 130, d: 0.4 },
-    { id: 'silver_events', x: 220, y: 30, d: 1.2 },
-    { id: 'silver_maint', x: 220, y: 130, d: 1.4 },
-    { id: 'history_join', x: 420, y: 80, d: 2.4, retry: true },
-    { id: 'gold_dbt', x: 620, y: 80, d: 4.6 },
-  ];
-  const edges = [[0, 2], [1, 3], [2, 4], [3, 4], [4, 5]];
+const BEAT = ['Create runs for closed intervals', 'Activate up to max_active_runs', 'Finish attempts, schedule retries', 'Apply trigger rules', 'Start tasks within pools', 'Flag SLAs, close runs'];
+
+/* The scheduler heartbeat as a dial: a hand sweeps the six steps of one engine tick and the step it
+   passes lights up. Explanation, so it may move on its own; it pauses off-screen and for reduced motion. */
+function Heartbeat() {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const [on, setOn] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.3 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!on || reduce) return;
+    const id = setInterval(() => setStep((s) => (s + 1) % BEAT.length), 1100);
+    return () => clearInterval(id);
+  }, [on, reduce]);
   return (
-    <div className="demo" aria-hidden="true">
-      <div className="demo-bar"><i /><i /><i /><span>lakehouse_daily · 2026-10-06</span></div>
-      <svg viewBox="0 0 800 220">
-        {edges.map(([a, b]) => {
-          const A = nodes[a];
-          const B = nodes[b];
-          const x1 = A.x + 160, y1 = A.y + 28, x2 = B.x, y2 = B.y + 28, mx = (x1 + x2) / 2;
-          return <path key={`${a}${b}`} className="d-edge" style={{ animationDelay: `${B.d}s` }} d={`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} />;
-        })}
-        {nodes.map((n) => (
-          <g key={n.id} transform={`translate(${n.x} ${n.y})`} className={`d-node${n.retry ? ' retry' : ''}`} style={{ animationDelay: `${n.d}s` }}>
-            <rect width="160" height="56" rx="12" />
-            <rect className="d-state" width="5" height="56" rx="2.5" style={{ animationDelay: `${n.d}s` }} />
-            <text x="18" y="25">{n.id}</text>
-            <text x="18" y="42" className="d-sub">{n.retry ? 'try 2 · recovered' : 'success'}</text>
+    <div className={`beat${on && !reduce ? ' running' : ''}`} ref={ref}>
+      <div className="beat-dial" aria-hidden="true">
+        <svg viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="92" className="beat-track" />
+          {BEAT.map((_, i) => {
+            const a = (i / BEAT.length) * Math.PI * 2 - Math.PI / 2;
+            return <circle key={i} cx={110 + Math.cos(a) * 92} cy={110 + Math.sin(a) * 92} r={i === step ? 9 : 6} className={`beat-dot${i === step ? ' on' : ''}`} />;
+          })}
+          <g className="beat-hand" style={{ transform: `rotate(${(step / BEAT.length) * 360}deg)` }}>
+            <line x1="110" y1="110" x2="110" y2="34" />
+            <circle cx="110" cy="110" r="7" />
           </g>
-        ))}
-      </svg>
-      <div className="demo-feed">
-        <span className="w">engine_history_join failed (executor OOM, skewed join) · retry 1/2 in 5m</span>
-        <span className="s">Run 2026-10-06 succeeded in 1h 12m</span>
+        </svg>
+        <span className="beat-tick">1 simulated minute</span>
       </div>
+      <ol className="beat-steps">
+        {BEAT.map((label, i) => (
+          <li key={label} className={i === step ? 'on' : ''} onMouseEnter={() => setStep(i)}>
+            <i>{i + 1}</i>
+            {label}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
