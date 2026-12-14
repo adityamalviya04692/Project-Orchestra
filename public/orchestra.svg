@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" color="#fff2d9">
+  <rect width="40" height="40" rx="10" fill="#1a1413"/>
+  <g id="mark">
+    <g fill="currentColor">
+      <path id="beat" d="M15.5 3.7 Q18 3 20 3 L22 12 Q20.5 12.5 19 12.5Z"/>
+      <use href="#beat" transform="rotate(22.5 20 20)"/>
+      <use href="#beat" transform="rotate(90 20 20)"/>
+      <use href="#beat" transform="rotate(112.5 20 20)"/>
+      <use href="#beat" transform="rotate(135 20 20)"/>
+      <use href="#beat" transform="rotate(157.5 20 20)"/>
+      <use href="#beat" transform="rotate(180 20 20)"/>
+      <use href="#beat" transform="rotate(202.5 20 20)"/>
+      <use href="#beat" transform="rotate(225 20 20)"/>
+      <use href="#beat" transform="rotate(247.5 20 20)"/>
+      <use href="#beat" transform="rotate(270 20 20)"/>
+      <use href="#beat" transform="rotate(292.5 20 20)"/>
+      <use href="#beat" transform="rotate(315 20 20)"/>
+      <use href="#beat" transform="rotate(337.5 20 20)"/>
+    </g>
+    <circle cx="30.7" cy="12.3" r="4.25" fill="#ffad29"/>
+  </g>
+</svg>

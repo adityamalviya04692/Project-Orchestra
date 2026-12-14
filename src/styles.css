@@ -85,7 +85,7 @@ a { color: var(--brand); text-decoration: none; }
 .icon-btn { border: 0; background: transparent; color: var(--muted); width: 30px; height: 30px; border-radius: 8px; }
 .icon-btn:hover { background: var(--well); color: var(--ink); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 19px; letter-spacing: -0.4px; }
-.logo { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 4px 10px #4f46e540); }
+.logo { width: 30px; height: 30px; flex: none; color: inherit; }
 .seg { position: relative; display: inline-flex; padding: 3px; background: var(--well); border: 1px solid var(--line); border-radius: 11px; }
 .seg button { position: relative; z-index: 1; border: 0; background: transparent; padding: 6px 15px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--muted); transition: color 0.2s; }
 .seg button[aria-selected='true'], .seg button[aria-pressed='true'] { color: var(--ink); }

@@ -162,7 +162,7 @@ export default function App() {
           </aside>
 
           <main className="stage">
-            <section className="dag-head">
+            <section key={dag.id} className="dag-head">
               <div>
                 <h1>{dag.id}</h1>
                 <p>{dag.description}</p>
@@ -205,7 +205,7 @@ export default function App() {
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={view} className="view" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+              <motion.div key={dag.id + view} className="view" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8, transition: { duration: 0.12 } }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
                 {view === 'graph' && <GraphView dag={dag} run={run} selected={taskId} onSelect={(t) => run && pick(run.id, t)} />}
                 {view === 'grid' && <GridView dag={dag} runs={runs} runId={run?.id} taskId={taskId} onPick={pick} />}
                 {view === 'gantt' && <GanttView run={run} now={engine.clock} taskId={taskId} onSelect={(t) => run && pick(run.id, t)} />}

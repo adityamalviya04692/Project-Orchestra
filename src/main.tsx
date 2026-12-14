@@ -1,7 +1,9 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import Landing from './Landing';
 import './styles.css';
+import './interactions.css';
 
 const App = lazy(() => import('./App'));
 
@@ -10,8 +12,12 @@ function Root() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
     const on = () => {
-      setHash(location.hash);
-      window.scrollTo(0, 0);
+      const update = () => {
+        flushSync(() => setHash(location.hash));
+        window.scrollTo(0, 0);
+      };
+      if (document.startViewTransition) document.startViewTransition(update);
+      else update();
     };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
